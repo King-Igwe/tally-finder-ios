@@ -1,0 +1,33 @@
+# Builds an unsigned iPhone/iPad app (TallyFinder.ipa) on a GitHub-hosted Mac.
+# Sideloadly on Windows signs it with your Apple ID and installs it.
+name: iOS build
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test test/analysis_test.dart test/files_test.dart
+      - run: flutter build ios --release --no-codesign
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr TallyFinder.ipa Payload
+          ls -lh TallyFinder.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TallyFinder-ios
+          path: TallyFinder.ipa
+          retention-days: 14
