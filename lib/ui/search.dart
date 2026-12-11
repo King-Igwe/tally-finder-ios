@@ -73,10 +73,10 @@ class _SearchState extends State<SearchScreen> {
                               },
                             ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: C.card,
                       contentPadding: const EdgeInsets.symmetric(vertical: 16),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: C.blue, width: 2)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: C.blue, width: 2)),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -88,10 +88,10 @@ class _SearchState extends State<SearchScreen> {
                         selected: what == n,
                         onSelected: (_) => setState(() => what = n),
                         showCheckmark: false,
-                        selectedColor: C.navy,
-                        backgroundColor: Colors.white,
+                        selectedColor: C.strong,
+                        backgroundColor: C.card,
                         side: BorderSide.none,
-                        labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: what == n ? Colors.white : C.navy),
+                        labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: what == n ? C.onStrong : C.ink),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                         materialTapTargetSize: MaterialTapTargetSize.padded,
                       ),
@@ -143,7 +143,7 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted)),
+        child: Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted)),
       );
 }
 
@@ -163,11 +163,11 @@ class _Intro extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Type a word', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Tally looks for it in the words inside your photos and screenshots, in what a photo shows, and in the names and words of your files.',
             style: TextStyle(fontSize: 14, color: C.muted, height: 1.35),
           ),
@@ -184,7 +184,7 @@ class _Intro extends StatelessWidget {
           ]),
           if (_reading(app).isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(_reading(app), style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
+            Text(_reading(app), style: TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
             if (app.reading && app.readTotal > 0) ...[
               const SizedBox(height: 8),
               ClipRRect(
@@ -204,13 +204,13 @@ class _Nothing extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Nothing found for “$q”', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
             ['Try one shorter word.', _reading(app)].where((s) => s.isNotEmpty).join(' '),
-            style: const TextStyle(fontSize: 14, color: C.muted, height: 1.35),
+            style: TextStyle(fontSize: 14, color: C.muted, height: 1.35),
           ),
         ]),
       );
@@ -236,7 +236,7 @@ List<TextSpan> marked(String text, String query) {
     if (best > at) out.add(TextSpan(text: text.substring(at, best)));
     out.add(TextSpan(
       text: text.substring(best, best + len),
-      style: const TextStyle(fontWeight: FontWeight.w700, backgroundColor: Color(0xFFFFE9A8), color: C.navy),
+      style: TextStyle(fontWeight: FontWeight.w700, backgroundColor: C.mark, color: C.ink),
     ));
     at = best + len;
   }
@@ -254,19 +254,19 @@ class _FileRow extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.description_outlined, color: C.green),
+        Icon(Icons.description_outlined, color: C.green),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text.rich(TextSpan(children: marked(f.name, q)), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             if (found.snippet.isNotEmpty) ...[
               const SizedBox(height: 3),
-              Text.rich(TextSpan(children: marked(found.snippet, q)), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
+              Text.rich(TextSpan(children: marked(found.snippet, q)), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
             ],
             const SizedBox(height: 3),
-            Text('${f.folder} · ${sizeText(f.bytes)} · ${dateText(f.modified, year: true)}', style: const TextStyle(fontSize: 12, color: C.muted)),
+            Text('${f.folder} · ${sizeText(f.bytes)} · ${dateText(f.modified, year: true)}', style: TextStyle(fontSize: 12, color: C.muted)),
           ]),
         ),
       ]),

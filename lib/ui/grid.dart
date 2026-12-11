@@ -70,7 +70,7 @@ class _GridState extends State<GridScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(28),
                       child: Text(app.scanning ? 'Still looking through your photos…' : empty,
-                          textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: C.muted)),
+                          textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: C.muted)),
                     ),
                   )
                 : GridView.builder(
@@ -106,7 +106,7 @@ class _GridState extends State<GridScreen> {
                                 bottom: 5,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                                  decoration: BoxDecoration(color: C.dark.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(7)),
+                                  decoration: BoxDecoration(color: C.night.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(7)),
                                   child: Text(
                                     '${sizeText(p.bytes)}${tag == null ? '' : ' · $tag'}',
                                     style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
@@ -155,12 +155,12 @@ class BottomBar extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Container(
-        decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: C.line))),
+        decoration: BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.line))),
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
         child: Narrow(
           child: Row(children: [
             Expanded(child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-            SizedBox(width: 150, child: BigButton(label, onTap: onTap, bg: C.navy, fg: Colors.white, arrow: true)),
+            SizedBox(width: 150, child: BigButton(label, onTap: onTap, bg: C.strong, fg: C.onStrong, arrow: true)),
           ]),
         ),
       );

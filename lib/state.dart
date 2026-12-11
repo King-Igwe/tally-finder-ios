@@ -70,6 +70,9 @@ class AppState extends ChangeNotifier {
   bool scanningFiles = false;
   int filesRead = 0, filesToRead = 0;
 
+  /// 'system', 'white', 'dark', 'midnight' or 'teal'.
+  String theme = 'system';
+
   bool readForSearch = true;
   int readDone = 0, readTotal = 0;
   bool reading = false;
@@ -90,6 +93,7 @@ class AppState extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       readForSearch = prefs.getBool('readForSearch') ?? true;
+      theme = prefs.getString('theme') ?? 'system';
     } catch (_) {}
     if (background) {
       try {
@@ -129,6 +133,14 @@ class AppState extends ChangeNotifier {
     access = await source.askAccess();
     notifyListeners();
     if (access == Access.all || access == Access.some) await scan();
+  }
+
+  Future<void> setTheme(String id) async {
+    theme = id;
+    notifyListeners();
+    try {
+      (await SharedPreferences.getInstance()).setString('theme', id);
+    } catch (_) {}
   }
 
   Future<void> setReadForSearch(bool on) async {

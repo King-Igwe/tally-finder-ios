@@ -51,7 +51,7 @@ class _DocsState extends State<DocsScreen> {
                         const SizedBox(height: 12),
                         Text(
                           app.filesToRead == 0 ? 'Looking through your files…' : 'Reading documents: ${app.filesRead} of ${app.filesToRead}',
-                          style: const TextStyle(color: C.muted),
+                          style: TextStyle(color: C.muted),
                         ),
                       ]),
                     )
@@ -82,8 +82,8 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-        child: Text(text, style: const TextStyle(fontSize: 15, color: C.muted, height: 1.35)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
+        child: Text(text, style: TextStyle(fontSize: 15, color: C.muted, height: 1.35)),
       );
 }
 
@@ -97,9 +97,9 @@ class FolderList extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14)),
             child: Row(children: [
-              const Icon(Icons.folder_outlined, color: C.blue),
+              Icon(Icons.folder_outlined, color: C.blue),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -111,7 +111,7 @@ class FolderList extends StatelessWidget {
               if (!app.source.isDemo)
                 IconButton(
                   onPressed: () => app.removeFolder(f),
-                  icon: const Icon(Icons.close_rounded, color: C.muted),
+                  icon: Icon(Icons.close_rounded, color: C.muted),
                   tooltip: 'Stop looking in this folder',
                   constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 )
@@ -123,7 +123,7 @@ class FolderList extends StatelessWidget {
           BigButton(
             app.folders.isEmpty ? 'Pick a folder' : 'Add another folder',
             onTap: app.scanningFiles ? null : app.addFolder,
-            bg: Colors.white,
+            bg: C.card,
             fg: C.blue,
             border: C.line,
             height: 48,
@@ -161,11 +161,11 @@ class _GroupCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(title, style: head(17)),
         const SizedBox(height: 3),
-        Text(note, style: const TextStyle(fontSize: 13, color: C.muted)),
+        Text(note, style: TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 12),
         ...rows,
       ]),
@@ -185,7 +185,7 @@ class _Page extends StatelessWidget {
       button: true,
       label: '${f.name}, ${gone ? 'marked to delete' : 'keeping'}',
       child: Material(
-        color: gone ? const Color(0xFFFFF1EE) : const Color(0xFFEFF9F3),
+        color: gone ? C.goneBg : C.keepBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: gone ? C.coral : C.mint, width: 2),
@@ -201,13 +201,13 @@ class _Page extends StatelessWidget {
                 Container(
                   width: 40,
                   height: 50,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(5), border: Border.all(color: C.line)),
+                  decoration: BoxDecoration(color: C.ground, borderRadius: BorderRadius.circular(5), border: Border.all(color: C.line)),
                   padding: const EdgeInsets.all(5),
                   child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Container(height: 3, width: 22, color: C.soft),
                     Container(height: 3, width: 28, color: C.line),
                     Container(height: 3, width: 18, color: C.line),
-                    Text(ext.length > 4 ? ext.substring(0, 4) : ext, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: C.blue, height: 1)),
+                    Text(ext.length > 4 ? ext.substring(0, 4) : ext, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: C.blue, height: 1)),
                   ]),
                 ),
                 const Spacer(),
@@ -216,8 +216,8 @@ class _Page extends StatelessWidget {
               const SizedBox(height: 8),
               Text(f.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.2)),
               const SizedBox(height: 3),
-              Text(f.folder, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
-              Text('${sizeText(f.bytes)} · ${dateText(f.modified, year: true)}', style: const TextStyle(fontSize: 12, color: C.muted)),
+              Text(f.folder, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: C.muted)),
+              Text('${sizeText(f.bytes)} · ${dateText(f.modified, year: true)}', style: TextStyle(fontSize: 12, color: C.muted)),
             ]),
           ),
         ),

@@ -1,5 +1,6 @@
 // Draws every screen to a PNG in test/shots, at iPhone and iPad size, from the sample library.
 // Run: flutter test test/shots_test.dart
+// ignore_for_file: unawaited_futures
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tally_finder/library.dart';
 import 'package:tally_finder/main.dart';
 import 'package:tally_finder/state.dart';
+import 'package:tally_finder/ui/common.dart';
 
 Future<void> loadFonts() async {
   const dir = r'C:\dev\flutter\bin\cache\artifacts\material_fonts';
@@ -48,6 +50,8 @@ Future<void> shot(WidgetTester tester, String name) async {
 }
 
 Future<void> start(WidgetTester tester, AppState app, Size size, {EdgeInsets safe = EdgeInsets.zero}) async {
+  shellTab = 0;
+  C.use('white', systemDark: false);
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = size * 2;
   tester.view.padding = FakeViewPadding(top: safe.top * 2, bottom: safe.bottom * 2);
@@ -124,6 +128,33 @@ void main() {
     await shot(tester, 'phone-13-search-receipt');
     await tester.tap(find.text('Settings'));
     await shot(tester, 'phone-14-settings');
+    await tester.tap(find.text('Midnight'));
+    await settle(tester);
+    expect(app.theme, 'midnight');
+    await tester.tap(find.text('Follow system'));
+    await settle(tester);
+    expect(app.theme, 'system');
+  });
+
+  testWidgets('themes', (tester) async {
+    final app = await ready(tester);
+    await start(tester, app, const Size(390, 844), safe: const EdgeInsets.only(top: 47, bottom: 34));
+    for (final id in const ['white', 'dark', 'midnight', 'teal']) {
+      app.setTheme(id); // not awaited: saving the choice never finishes inside a widget test
+      await shot(tester, 'theme-$id-1-home');
+      await tester.tap(find.text('Start cleaning'));
+      await shot(tester, 'theme-$id-2-picker');
+      await tester.tap(find.text('Home'));
+      await settle(tester);
+      await tester.tap(find.text('Duplicate files'));
+      await shot(tester, 'theme-$id-3-files');
+      await tester.tap(find.text('Back'));
+      await settle(tester);
+      await tester.tap(find.text('Settings'));
+      await shot(tester, 'theme-$id-4-settings');
+      await tester.tap(find.text('Clean up'));
+      await settle(tester);
+    }
   });
 
   testWidgets('iPad screens', (tester) async {

@@ -104,7 +104,7 @@ class _PickerState extends State<PickerScreen> {
               child: Text(
                 app.scanning ? 'Still looking through your photos. Groups show up here as Tally finds them.' : 'No photos that are almost the same. Nothing to do here.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: C.soft, fontSize: 16, height: 1.35),
+                style: TextStyle(color: C.soft, fontSize: 16, height: 1.35),
               ),
             ),
             const Spacer(),
@@ -138,7 +138,7 @@ class _PickerState extends State<PickerScreen> {
           const SizedBox(height: 10),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(child: Text('${g.photos.length} photos, almost the same', style: head(22, color: Colors.white))),
-            Text(dateText(g.photos.first.taken, time: true), style: const TextStyle(fontSize: 13, color: C.soft)),
+            Text(dateText(g.photos.first.taken, time: true), style: TextStyle(fontSize: 13, color: C.soft)),
           ]),
         ]),
       ),
@@ -152,7 +152,7 @@ class _PickerState extends State<PickerScreen> {
               child: Stack(fit: StackFit.expand, children: [
                 ColoredBox(color: C.track, child: Shot(sel, px: 1200, key: ValueKey(sel.id))),
                 if (g.judged && idx == g.best)
-                  const Positioned(top: 12, left: 12, child: Pill('Tally’s pick', bg: C.dark, fg: C.mint, icon: Icons.star_rounded)),
+                  const Positioned(top: 12, left: 12, child: Pill('Tally’s pick', bg: C.night, fg: C.mint, icon: Icons.star_rounded)),
                 Positioned(top: 12, right: 12, child: Pill(kept ? 'Keep' : 'Delete', bg: kept ? C.mint : C.coral)),
                 Positioned(
                   left: 12,
@@ -198,14 +198,14 @@ class _PickerState extends State<PickerScreen> {
           g.judged ? g.verdicts[idx].note : 'Checking…',
           textAlign: TextAlign.center,
           maxLines: 2,
-          style: const TextStyle(fontSize: 13, color: C.soft),
+          style: TextStyle(fontSize: 13, color: C.soft),
         ),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Column(children: [
           Row(children: [
-            Expanded(child: Text(_summary, style: const TextStyle(fontSize: 14, color: C.soft))),
+            Expanded(child: Text(_summary, style: TextStyle(fontSize: 14, color: C.soft))),
             Text('Frees ${sizeText(_frees)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.mint)),
           ]),
           const SizedBox(height: 10),
@@ -238,7 +238,7 @@ class _PickerState extends State<PickerScreen> {
           ),
           Expanded(
             child: Text('Group ${i + 1} of ${countText(groups.length)}',
-                textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: C.soft)),
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: C.soft)),
           ),
           TextButton(
             onPressed: _step,
@@ -278,7 +278,7 @@ class _PickerState extends State<PickerScreen> {
                       width: 22,
                       height: 22,
                       decoration: const BoxDecoration(color: C.mint, shape: BoxShape.circle),
-                      child: const Icon(Icons.check_rounded, size: 16, color: C.dark),
+                      child: const Icon(Icons.check_rounded, size: 16, color: C.night),
                     ),
                   ),
               ]),
@@ -296,7 +296,7 @@ class _PickerState extends State<PickerScreen> {
     return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
         width: 290,
-        color: C.navy,
+        color: C.hero,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 0, 12, 4),
@@ -334,7 +334,7 @@ class _PickerState extends State<PickerScreen> {
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text('${x.photos.length} photos', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-                              Text(dateText(x.photos.first.taken, time: true), style: const TextStyle(color: C.soft, fontSize: 12)),
+                              Text(dateText(x.photos.first.taken, time: true), style: TextStyle(color: C.soft, fontSize: 12)),
                             ]),
                           ),
                           if (done) const Icon(Icons.check_circle_rounded, color: C.mint, size: 20),
@@ -351,7 +351,7 @@ class _PickerState extends State<PickerScreen> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: C.track, borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Marked so far', style: TextStyle(color: C.soft, fontSize: 13)),
+              Text('Marked so far', style: TextStyle(color: C.soft, fontSize: 13)),
               const SizedBox(height: 2),
               Text(sizeText(marked), style: head(26, color: C.mint)),
             ]),
@@ -365,10 +365,10 @@ class _PickerState extends State<PickerScreen> {
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(child: Text('${g.photos.length} photos, almost the same', style: head(28, color: Colors.white))),
               Text('Group ${i + 1} of ${countText(groups.length)}  ·  ${dateText(g.photos.first.taken, time: true)}',
-                  style: const TextStyle(fontSize: 14, color: C.soft)),
+                  style: TextStyle(fontSize: 14, color: C.soft)),
             ]),
             const SizedBox(height: 6),
-            const Text('Tap a photo to keep it or let it go. Tap and hold to see it big.', style: TextStyle(fontSize: 14, color: C.soft)),
+            Text('Tap a photo to keep it or let it go. Tap and hold to see it big.', style: TextStyle(fontSize: 14, color: C.soft)),
             const SizedBox(height: 14),
             Expanded(
               child: LayoutBuilder(builder: (context, box) {
@@ -384,7 +384,7 @@ class _PickerState extends State<PickerScreen> {
             ),
             const SizedBox(height: 14),
             Row(children: [
-              Expanded(child: Text(_summary, style: const TextStyle(fontSize: 15, color: C.soft))),
+              Expanded(child: Text(_summary, style: TextStyle(fontSize: 15, color: C.soft))),
               Text('Frees ${sizeText(_frees)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: C.mint)),
               const SizedBox(width: 18),
               SizedBox(width: 170, child: BigButton('Skip group', onTap: _step, bg: Colors.transparent, fg: Colors.white, border: C.edge)),
@@ -411,7 +411,7 @@ class _PickerState extends State<PickerScreen> {
               child: Stack(fit: StackFit.expand, children: [
                 Opacity(opacity: kept ? 1 : 0.55, child: Shot(p, px: 900)),
                 if (g.judged && k == g.best)
-                  const Positioned(top: 10, left: 10, child: Pill('Tally’s pick', bg: C.dark, fg: C.mint, icon: Icons.star_rounded)),
+                  const Positioned(top: 10, left: 10, child: Pill('Tally’s pick', bg: C.night, fg: C.mint, icon: Icons.star_rounded)),
                 Positioned(top: 10, right: 10, child: Pill(p.favourite ? 'Favourite' : (kept ? 'Keep' : 'Delete'), bg: kept ? C.mint : C.coral)),
               ]),
             ),
@@ -430,7 +430,7 @@ class _PickerState extends State<PickerScreen> {
         const SizedBox(height: 2),
         SizedBox(
           height: 36,
-          child: Text(g.judged ? g.verdicts[k].note : 'Checking…', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: C.soft)),
+          child: Text(g.judged ? g.verdicts[k].note : 'Checking…', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: C.soft)),
         ),
       ]),
     );
@@ -446,7 +446,7 @@ class _Check extends StatelessWidget {
     final colour = ok ? C.mint : C.coral;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      decoration: BoxDecoration(color: C.dark.withValues(alpha: 0.82), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: C.night.withValues(alpha: 0.82), borderRadius: BorderRadius.circular(12)),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(ok ? Icons.check_rounded : Icons.close_rounded, size: 15, color: colour),
         const SizedBox(width: 4),

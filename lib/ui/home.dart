@@ -25,9 +25,9 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Text('Tally Finder', style: head(21)),
               const Spacer(),
-              const Icon(Icons.shield_outlined, size: 15, color: C.green),
+              Icon(Icons.shield_outlined, size: 15, color: C.green),
               const SizedBox(width: 4),
-              Text(wide ? 'Stays on this iPad' : 'Stays on this iPhone', style: const TextStyle(fontSize: 12, color: C.muted)),
+              Text(wide ? 'Stays on this iPad' : 'Stays on this iPhone', style: TextStyle(fontSize: 12, color: C.muted)),
             ]),
             const SizedBox(height: 16),
             if (app.access == Access.none || app.access == Access.unknown) _AskCard(app) else _Hero(app),
@@ -36,7 +36,7 @@ class HomeScreen extends StatelessWidget {
               _Marked(app),
             ],
             const SizedBox(height: 18),
-            const Text('Or pick one', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted)),
+            Text('Or pick one', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.muted)),
             const SizedBox(height: 10),
             _Tiles(app, columns: wide ? 3 : 2),
             if (app.access == Access.some) ...[
@@ -66,7 +66,7 @@ class _AskCard extends StatelessWidget {
     final refused = app.access == Access.none;
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(28)),
+      decoration: BoxDecoration(color: C.hero, borderRadius: BorderRadius.circular(28)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(refused ? 'Tally can’t see your photos' : 'Let Tally look at your photos', style: head(26, color: Colors.white)),
         const SizedBox(height: 10),
@@ -74,7 +74,7 @@ class _AskCard extends StatelessWidget {
           refused
               ? 'Photo access is switched off. Open Settings, tap Photos and choose Full Access.'
               : 'Tally finds photos that are almost the same, spare copies and blurry shots. Everything is checked on this device. Nothing is uploaded.',
-          style: const TextStyle(fontSize: 15, color: C.soft, height: 1.35),
+          style: TextStyle(fontSize: 15, color: C.soft, height: 1.35),
         ),
         const SizedBox(height: 16),
         BigButton(
@@ -83,7 +83,7 @@ class _AskCard extends StatelessWidget {
           height: 54,
         ),
         const SizedBox(height: 8),
-        const Text('Nothing is deleted until you say so.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: C.soft)),
+        Text('Nothing is deleted until you say so.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: C.soft)),
       ]),
     );
   }
@@ -110,7 +110,7 @@ class _Hero extends StatelessWidget {
     final nothing = !busy && can == 0;
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(28)),
+      decoration: BoxDecoration(color: C.hero, borderRadius: BorderRadius.circular(28)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           SizedBox(
@@ -121,7 +121,7 @@ class _Hero extends StatelessWidget {
               child: Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(sizeText(used).replaceAll(' GB', ''), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-                  Text('of ${sizeText(total)}', style: const TextStyle(color: C.soft, fontSize: 11)),
+                  Text('of ${sizeText(total)}', style: TextStyle(color: C.soft, fontSize: 11)),
                 ]),
               ),
             ),
@@ -129,7 +129,7 @@ class _Hero extends StatelessWidget {
           const SizedBox(width: 18),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(nothing ? 'All tidy' : 'You can free up to', style: const TextStyle(fontSize: 14, color: C.soft)),
+              Text(nothing ? 'All tidy' : 'You can free up to', style: TextStyle(fontSize: 14, color: C.soft)),
               const SizedBox(height: 2),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -162,13 +162,13 @@ class _Hero extends StatelessWidget {
                 ? 'Looking through your photos…'
                 : 'Looking through your photos: ${countText(app.scanDone)} of ${countText(app.scanTotal)}',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: C.soft),
+            style: TextStyle(fontSize: 13, color: C.soft),
           ),
           const SizedBox(height: 12),
         ],
         BigButton('Start cleaning', arrow: true, height: 54, onTap: can == 0 ? null : () => startCleaning(context)),
         const SizedBox(height: 8),
-        const Text('One group at a time. Nothing is deleted until the end.',
+        Text('One group at a time. Nothing is deleted until the end.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: C.soft)),
       ]),
     );
@@ -183,7 +183,7 @@ class _Key extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: colour, shape: BoxShape.circle)),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 11, color: C.soft)),
+        Text(label, style: TextStyle(fontSize: 11, color: C.soft)),
       ]);
 }
 
@@ -192,7 +192,7 @@ class _Marked extends StatelessWidget {
   final AppState app;
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: C.card,
         borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -200,7 +200,7 @@ class _Marked extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             child: Row(children: [
-              const Icon(Icons.delete_outline_rounded, color: C.red),
+              Icon(Icons.delete_outline_rounded, color: C.red),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -208,8 +208,8 @@ class _Marked extends StatelessWidget {
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),
-              const Text('Review', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: C.blue)),
-              const Icon(Icons.chevron_right_rounded, color: C.blue),
+              Text('Review', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: C.blue)),
+              Icon(Icons.chevron_right_rounded, color: C.blue),
             ]),
           ),
         ),
@@ -225,8 +225,8 @@ class _Tiles extends StatelessWidget {
   Widget build(BuildContext context) {
     String n(int v, String one, String many) => '${countText(v)} ${v == 1 ? one : many}';
     final tiles = [
-      (Kind.similar, Icons.filter_none_rounded, const Color(0xFF7A4FD0), 'Similar photos', n(app.count(Kind.similar), 'group', 'groups')),
-      (Kind.videos, Icons.videocam_outlined, const Color(0xFFB26A00), 'Big videos', 'Biggest first'),
+      (Kind.similar, Icons.filter_none_rounded, C.violet, 'Similar photos', n(app.count(Kind.similar), 'group', 'groups')),
+      (Kind.videos, Icons.videocam_outlined, C.orange, 'Big videos', 'Biggest first'),
       (Kind.exact, Icons.copy_rounded, C.blue, 'Exact duplicates', n(app.count(Kind.exact), 'spare copy', 'spare copies')),
       (Kind.screenshots, Icons.smartphone_rounded, C.muted, 'Old screenshots', 'Over 30 days old'),
       (Kind.blurry, Icons.blur_on_rounded, C.red, 'Blurry and dark', n(app.count(Kind.blurry), 'photo', 'photos')),
@@ -240,7 +240,7 @@ class _Tiles extends StatelessWidget {
           SizedBox(
             width: w,
             child: Material(
-              color: Colors.white,
+              color: C.card,
               borderRadius: BorderRadius.circular(18),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -259,7 +259,7 @@ class _Tiles extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 3),
-                    Text(sub, style: const TextStyle(fontSize: 12, color: C.muted)),
+                    Text(sub, style: TextStyle(fontSize: 12, color: C.muted)),
                   ]),
                 ),
               ),
@@ -278,9 +278,9 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-        decoration: BoxDecoration(color: const Color(0xFFE7EEF7), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: C.note, borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13, color: C.muted))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 13, color: C.muted))),
           if (action != null) TextButton(onPressed: onTap, child: Text(action!)),
         ]),
       );

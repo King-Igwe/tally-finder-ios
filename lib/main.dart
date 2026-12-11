@@ -15,20 +15,58 @@ void main() {
   runApp(TallyApp(app));
 }
 
-class TallyApp extends StatelessWidget {
+class TallyApp extends StatefulWidget {
   const TallyApp(this.app, {super.key});
   final AppState app;
   @override
-  Widget build(BuildContext context) => AppScope(
-        app: app,
-        child: MaterialApp(
-          title: 'Tally Finder',
-          debugShowCheckedModeBanner: false,
-          theme: tallyTheme(),
-          home: const Shell(),
-        ),
-      );
+  State<TallyApp> createState() => _TallyAppState();
 }
+
+class _TallyAppState extends State<TallyApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.app.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.app.removeListener(_changed);
+    super.dispose();
+  }
+
+  String _shown = '';
+
+  void _changed() {
+    if (widget.app.theme != _shown) setState(() {});
+  }
+
+  /// The device switched between light and dark: follow it when the theme is "Follow system".
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    _shown = widget.app.theme;
+    final systemDark = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
+    C.use(_shown, systemDark: systemDark);
+    return AppScope(
+      app: widget.app,
+      child: MaterialApp(
+        title: 'Tally Finder',
+        debugShowCheckedModeBanner: false,
+        theme: tallyTheme(),
+        // A new key per theme rebuilds every screen in the new colours.
+        home: Shell(key: ValueKey(C.p.id)),
+      ),
+    );
+  }
+}
+
+/// The tab on show. Kept outside the widget so a theme change (which rebuilds the shell) stays on the same tab.
+int shellTab = 0;
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -37,7 +75,7 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
-  int tab = 0;
+  int get tab => shellTab;
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +85,11 @@ class _ShellState extends State<Shell> {
       ('Settings', Icons.settings_outlined),
     ];
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: C.p.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
         body: IndexedStack(index: tab, children: const [HomeScreen(), SearchScreen(), SettingsScreen()]),
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: C.line))),
+          decoration: BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.line))),
           child: SafeArea(
             top: false,
             child: Padding(
@@ -62,7 +100,7 @@ class _ShellState extends State<Shell> {
                     button: true,
                     selected: tab == n,
                     child: InkResponse(
-                      onTap: () => setState(() => tab = n),
+                      onTap: () => setState(() => shellTab = n),
                       radius: 44,
                       child: SizedBox(
                         width: 96,

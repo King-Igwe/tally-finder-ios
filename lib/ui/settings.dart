@@ -27,10 +27,19 @@ class SettingsScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('Settings', style: head(30)),
             const SizedBox(height: 16),
+            _Card(title: 'Theme', children: [
+              LayoutBuilder(builder: (context, box) {
+                final w = (box.maxWidth - 8) / 2;
+                return Wrap(spacing: 8, runSpacing: 8, children: [
+                  _ThemeTile('system', 'Follow system', null, app.theme == 'system', w, app.setTheme),
+                  for (final p in palettes) _ThemeTile(p.id, p.name, p, app.theme == p.id, w, app.setTheme),
+                ]);
+              }),
+            ]),
             _Card(title: 'Photos', children: [
               Text(app.source.isDemo ? 'Sample photos (this is the PC preview).' : access, style: const TextStyle(fontSize: 15)),
               if (app.photos.isNotEmpty)
-                Text('${countText(app.photos.length)} photos and videos looked at.', style: const TextStyle(fontSize: 13, color: C.muted)),
+                Text('${countText(app.photos.length)} photos and videos looked at.', style: TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 10),
               Row(children: [
                 if (!app.source.isDemo) ...[
@@ -51,7 +60,7 @@ class SettingsScreen extends StatelessWidget {
               ]),
             ]),
             _Card(title: 'Folders for duplicate files', children: [
-              const Text('Tally looks only in the folders you pick here.', style: TextStyle(fontSize: 13, color: C.muted)),
+              Text('Tally looks only in the folders you pick here.', style: TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 10),
               Theme(data: Theme.of(context), child: FolderList(app)),
             ]),
@@ -66,11 +75,11 @@ class SettingsScreen extends StatelessWidget {
                     app.readTotal == 0
                         ? 'Done on this device while the app is open.'
                         : '${countText(app.readDone)} of ${countText(app.readTotal)} read. Done on this device while the app is open.',
-                    style: const TextStyle(fontSize: 13, color: C.muted),
+                    style: TextStyle(fontSize: 13, color: C.muted),
                   ),
                 ),
               ]),
-            _Card(title: 'Your things stay yours', children: const [
+            _Card(title: 'Your things stay yours', children: [
               Text(
                 'Everything is checked on this device. No photo, file or word is sent anywhere, and the app has no account and no adverts.\n\n'
                 'Nothing is deleted until you press Delete on the Review screen. Deleted photos wait 30 days in Recently Deleted in the Photos app. Favourites are never suggested for deleting.',
@@ -78,7 +87,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 4),
-            const Text('Tally Finder $appVersion', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: C.muted)),
+            Text('Tally Finder $appVersion', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: C.muted)),
           ]),
         ),
       ),
@@ -94,11 +103,70 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(20)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(title, style: head(17)),
           const SizedBox(height: 8),
           ...children,
         ]),
       );
+}
+
+class _ThemeTile extends StatelessWidget {
+  const _ThemeTile(this.id, this.name, this.p, this.on, this.width, this.pick);
+  final String id;
+  final String name;
+  final Palette? p; // null = follow the device: half white, half dark
+  final bool on;
+  final double width;
+  final void Function(String) pick;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = p ?? palettes[0], b = p ?? palettes[1];
+    Widget half(Palette x) => Expanded(
+          child: Container(
+            color: x.ground,
+            padding: const EdgeInsets.all(6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(height: 14, decoration: BoxDecoration(color: x.hero, borderRadius: BorderRadius.circular(4))),
+              const SizedBox(height: 4),
+              Row(children: [
+                Expanded(child: Container(height: 9, decoration: BoxDecoration(color: x.card, borderRadius: BorderRadius.circular(3), border: Border.all(color: x.line)))),
+                const SizedBox(width: 4),
+                Container(width: 16, height: 9, decoration: BoxDecoration(color: x.strong, borderRadius: BorderRadius.circular(3))),
+              ]),
+            ]),
+          ),
+        );
+    return SizedBox(
+      width: width,
+      child: Semantics(
+        button: true,
+        selected: on,
+        label: '$name theme',
+        child: GestureDetector(
+          onTap: () => pick(id),
+          child: Container(
+            decoration: BoxDecoration(
+              color: C.ground,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: on ? C.blue : C.line, width: on ? 2.5 : 1),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SizedBox(height: 44, child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [half(a), if (p == null) half(b)])),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 6, 9),
+                child: Row(children: [
+                  Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.ink))),
+                  if (on) Icon(Icons.check_circle_rounded, size: 18, color: C.blue),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }

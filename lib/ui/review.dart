@@ -60,32 +60,32 @@ class _ReviewState extends State<ReviewScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Container(
                     padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(28)),
+                    decoration: BoxDecoration(color: C.hero, borderRadius: BorderRadius.circular(28)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(n == 0 ? 'Nothing marked yet' : 'You get back', style: const TextStyle(fontSize: 15, color: C.soft)),
+                      Text(n == 0 ? 'Nothing marked yet' : 'You get back', style: TextStyle(fontSize: 15, color: C.soft)),
                       const SizedBox(height: 4),
                       Text(n == 0 ? '0 MB' : sizeText(app.basketBytes), style: head(46, color: C.mint)),
                       const SizedBox(height: 6),
                       Text(
                         n == 0 ? 'Go back and tick what you don’t need.' : '${countText(n)} ${n == 1 ? 'item' : 'items'} marked. Nothing has been deleted yet.',
-                        style: const TextStyle(fontSize: 14, color: C.soft),
+                        style: TextStyle(fontSize: 14, color: C.soft),
                       ),
                     ]),
                   ),
                   const SizedBox(height: 14),
                   if (rows.isNotEmpty)
                     Container(
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
                       child: Column(children: [
                         for (final (i, (kind, name, count, bytes)) in rows.indexed) ...[
-                          if (i > 0) const Divider(height: 1, color: C.line, indent: 14, endIndent: 14),
+                          if (i > 0) Divider(height: 1, color: C.line, indent: 14, endIndent: 14),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
                             child: Row(children: [
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text(name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                                  Text('${countText(count)} · ${sizeText(bytes)}', style: const TextStyle(fontSize: 13, color: C.muted)),
+                                  Text('${countText(count)} · ${sizeText(bytes)}', style: TextStyle(fontSize: 13, color: C.muted)),
                                 ]),
                               ),
                               TextButton(
@@ -120,7 +120,7 @@ class _ReviewState extends State<ReviewScreen> {
                     busy ? 'Deleting…' : 'Delete ${countText(n)} ${n == 1 ? 'item' : 'items'}',
                     onTap: busy ? null : () => _delete(app),
                     bg: C.red,
-                    fg: Colors.white,
+                    fg: C.onRed,
                     height: 54,
                   ),
                   TextButton(
@@ -149,16 +149,16 @@ class _Step extends StatelessWidget {
           Container(
             width: 30,
             height: 30,
-            decoration: const BoxDecoration(color: C.navy, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: C.strong, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Text('$n', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            child: Text('$n', style: TextStyle(color: C.onStrong, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
-              Text(text, style: const TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
+              Text(text, style: TextStyle(fontSize: 13, color: C.muted, height: 1.3)),
             ]),
           ),
         ]),
@@ -176,7 +176,7 @@ class DoneScreen extends StatelessWidget {
       if (r.files > 0) '${countText(r.files)} ${r.files == 1 ? 'file' : 'files'}',
     ];
     return Scaffold(
-      backgroundColor: C.navy,
+      backgroundColor: C.hero,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -188,7 +188,7 @@ class DoneScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Text('Deleted ${sizeText(r.bytes)}', style: head(40, color: Colors.white)),
               const SizedBox(height: 8),
-              Text('${parts.join(' and ')} gone.', style: const TextStyle(fontSize: 16, color: C.soft)),
+              Text('${parts.join(' and ')} gone.', style: TextStyle(fontSize: 16, color: C.soft)),
               if (r.photos > 0) ...[
                 const SizedBox(height: 18),
                 Container(
