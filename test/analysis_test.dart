@@ -128,7 +128,8 @@ void main() {
     expect(app.basket, isEmpty);
     expect(app.similar.length, 2);
     expect(app.count(Kind.exact), 0);
-    expect(app.search('receipt').length, 2);
+    expect(app.search('receipt', what: 1).length, 2);
+    expect(app.search('receipt', what: 2).length, 1);
     expect(app.search('beach').length, 3);
   });
 }
