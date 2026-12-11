@@ -1,0 +1,41 @@
+# Runs the real app on an iPhone Simulator with sample photos in its Photos app, and keeps screenshots.
+name: iPhone simulator test
+on:
+  workflow_dispatch:
+jobs:
+  sim:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - run: flutter pub get
+      - run: flutter test tool/samples_test.dart
+      - name: Start a simulator with the sample photos
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9]( |\()" | head -1 | grep -oE "[0-9A-F-]{36}")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl list devices available | grep "$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+          xcrun simctl addmedia "$UDID" build/samples/*.jpg
+          xcrun simctl privacy "$UDID" grant photos app.tally.tallyFinder
+          sleep 10
+      - name: Run the app test
+        run: |
+          mkdir -p shots
+          (while true; do xcrun simctl io "$UDID" screenshot "shots/$(date +%s).png" >/dev/null 2>&1; sleep 3; done) &
+          flutter test integration_test/app_test.dart -d "$UDID" 2>&1 | tee test.log
+          exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-shots
+          path: |
+            shots
+            test.log
+          retention-days: 7
