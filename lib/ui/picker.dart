@@ -69,6 +69,13 @@ class _PickerState extends State<PickerScreen> {
     openReview(context);
   }
 
+  /// One tap for everything: this group as chosen, Tally's pick in all the others, then the Review screen.
+  void _acceptAll() {
+    app.confirm(g, keep);
+    app.confirmAll();
+    openReview(context);
+  }
+
   void _step() {
     if (i + 1 < groups.length) {
       _show(i + 1);
@@ -234,10 +241,14 @@ class _PickerState extends State<PickerScreen> {
             const SizedBox(width: 10),
             Expanded(child: BigButton(i + 1 < groups.length ? 'Next group' : widget.doneLabel, onTap: _next, arrow: true)),
           ]),
+          if (groups.length > 1) ...[
+            const SizedBox(height: 8),
+            BigButton('Accept Tally’s picks in all ${countText(groups.length)} groups', onTap: _acceptAll, bg: Colors.transparent, fg: C.mint, border: C.edge, height: 46),
+          ],
           if (i + 1 < groups.length)
             TextButton(
               onPressed: _reviewNow,
-              style: TextButton.styleFrom(foregroundColor: C.sky, minimumSize: const Size(44, 44)),
+              style: TextButton.styleFrom(foregroundColor: C.sky, minimumSize: const Size(44, 40)),
               child: const Text('Stop here and review what to delete', style: TextStyle(fontSize: 14)),
             ),
         ]),
@@ -424,7 +435,7 @@ class _PickerState extends State<PickerScreen> {
               SizedBox(width: 170, child: BigButton(i + 1 < groups.length ? 'Next group' : widget.doneLabel, onTap: _next, arrow: true)),
               if (i + 1 < groups.length) ...[
                 const SizedBox(width: 10),
-                SizedBox(width: 150, child: BigButton('Review now', onTap: _reviewNow, bg: Colors.transparent, fg: C.sky, border: C.edge)),
+                SizedBox(width: 150, child: BigButton('Accept all', onTap: _acceptAll, bg: Colors.transparent, fg: C.mint, border: C.edge)),
               ],
             ]),
           ]),

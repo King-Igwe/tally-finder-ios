@@ -517,6 +517,20 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes Tally's pick in every look-alike group the user has not been through yet: the best one (and any
+  /// favourite) is kept, the rest are marked. Nothing is deleted here; that still happens on the Review screen.
+  void confirmAll() {
+    for (final g in similar) {
+      if (confirmed.contains(keyOf(g))) continue;
+      final keep = keepOf(g);
+      for (final p in g.photos) {
+        if (!keep.contains(p.id)) basket.add(p.id);
+      }
+      confirmed.add(keyOf(g));
+    }
+    notifyListeners();
+  }
+
   void toggle(Photo p) {
     if (!basket.remove(p.id)) basket.add(p.id);
     notifyListeners();
