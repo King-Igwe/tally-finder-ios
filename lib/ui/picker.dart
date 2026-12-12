@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models.dart';
 import '../state.dart';
 import 'common.dart';
+import 'flow.dart';
 
 class PickerScreen extends StatefulWidget {
   const PickerScreen({super.key, required this.onDone, required this.doneLabel});
@@ -55,6 +56,17 @@ class _PickerState extends State<PickerScreen> {
   void _next() {
     app.confirm(g, keep);
     _step();
+  }
+
+  /// Back to the group before this one, with the choice made there still in place.
+  void _back() {
+    if (i > 0) _show(i - 1);
+  }
+
+  /// Marks this group as chosen and goes straight to the Review screen, where deleting happens.
+  void _reviewNow() {
+    app.confirm(g, keep);
+    openReview(context);
   }
 
   void _step() {
@@ -222,6 +234,12 @@ class _PickerState extends State<PickerScreen> {
             const SizedBox(width: 10),
             Expanded(child: BigButton(i + 1 < groups.length ? 'Next group' : widget.doneLabel, onTap: _next, arrow: true)),
           ]),
+          if (i + 1 < groups.length)
+            TextButton(
+              onPressed: _reviewNow,
+              style: TextButton.styleFrom(foregroundColor: C.sky, minimumSize: const Size(44, 44)),
+              child: const Text('Stop here and review what to delete', style: TextStyle(fontSize: 14)),
+            ),
         ]),
       ),
     ]);
@@ -237,8 +255,20 @@ class _PickerState extends State<PickerScreen> {
             label: const Text('Home', style: TextStyle(fontSize: 16)),
           ),
           Expanded(
-            child: Text('Group ${i + 1} of ${countText(groups.length)}',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: C.soft)),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              IconButton(
+                onPressed: i > 0 ? _back : null,
+                tooltip: 'Previous group',
+                color: C.sky,
+                disabledColor: C.edge,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                icon: const Icon(Icons.arrow_back_rounded, size: 22),
+              ),
+              Flexible(
+                child: Text('Group ${i + 1} of ${countText(groups.length)}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: C.soft)),
+              ),
+            ]),
           ),
           TextButton(
             onPressed: _step,
@@ -387,9 +417,15 @@ class _PickerState extends State<PickerScreen> {
               Expanded(child: Text(_summary, style: TextStyle(fontSize: 15, color: C.soft))),
               Text('Frees ${sizeText(_frees)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: C.mint)),
               const SizedBox(width: 18),
-              SizedBox(width: 170, child: BigButton('Skip group', onTap: _step, bg: Colors.transparent, fg: Colors.white, border: C.edge)),
+              SizedBox(width: 120, child: BigButton('Previous', onTap: i > 0 ? _back : null, bg: Colors.transparent, fg: Colors.white, border: C.edge)),
               const SizedBox(width: 10),
-              SizedBox(width: 200, child: BigButton(i + 1 < groups.length ? 'Next group' : widget.doneLabel, onTap: _next, arrow: true)),
+              SizedBox(width: 120, child: BigButton('Skip', onTap: _step, bg: Colors.transparent, fg: Colors.white, border: C.edge)),
+              const SizedBox(width: 10),
+              SizedBox(width: 170, child: BigButton(i + 1 < groups.length ? 'Next group' : widget.doneLabel, onTap: _next, arrow: true)),
+              if (i + 1 < groups.length) ...[
+                const SizedBox(width: 10),
+                SizedBox(width: 150, child: BigButton('Review now', onTap: _reviewNow, bg: Colors.transparent, fg: C.sky, border: C.edge)),
+              ],
             ]),
           ]),
         ),
