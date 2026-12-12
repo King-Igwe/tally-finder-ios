@@ -2,7 +2,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -158,9 +157,37 @@ class AppState extends ChangeNotifier {
 
   // ---------------------------------------------------------------- photos
 
-  Future<T> _work<T>(T Function() job) => background ? Isolate.run(job) : Future.sync(job);
+  /// Runs [job] on a background worker. [job] must be a top-level function: a closure made inside this class would
+  /// drag the whole app state along with it, which the worker refuses. If the worker fails, the job runs here instead.
+  Future<R> _work<M, R>(R Function(M) job, M input) async {
+    if (background) {
+      try {
+        return await compute(job, input);
+      } catch (e) {
+        problem = 'Background worker: $e';
+      }
+    }
+    return job(input);
+  }
+
+  /// What went wrong, if anything did. Shown on the home screen so a fault is never silent.
+  String problem = '';
 
   Future<void> scan() async {
+    final mine = _run + 1;
+    try {
+      await _scan();
+    } catch (e) {
+      if (mine != _run) return;
+      problem = 'Looking through photos stopped: $e';
+      _regroup();
+      scanning = false;
+      listing = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _scan() async {
     final run = ++_run;
     scanning = true;
     scanDone = 0;
@@ -176,8 +203,9 @@ class AppState extends ChangeNotifier {
         listTotal = t;
         notifyListeners();
       });
-    } catch (_) {
+    } catch (e) {
       photos = [];
+      problem = 'Could not list photos: $e';
     }
     if (run != _run) return;
     listing = false;
@@ -207,7 +235,7 @@ class AppState extends ChangeNotifier {
       final part = todo.sublist(i, i + batch > todo.length ? todo.length : i + batch);
       final sizes = Future.wait([for (final p in part) p.bytes >= 0 ? Future.value(p.bytes) : source.sizeOf(p)]);
       final thumbs = await Future.wait([for (final p in part) p.isVideo || p.looked ? Future<Uint8List?>.value() : source.thumb(p, 160)]);
-      final looks = thumbs.every((t) => t == null) ? List<Quick?>.filled(part.length, null) : await _work(() => quickLookAll(thumbs));
+      final looks = thumbs.every((t) => t == null) ? List<Quick?>.filled(part.length, null) : await _work(quickLookAll, thumbs);
       final sz = await sizes;
       if (run != _run) return;
       for (var k = 0; k < part.length; k++) {
@@ -330,7 +358,7 @@ class AppState extends ChangeNotifier {
       final ps = g.photos;
       final thumbs = await Future.wait([for (final p in ps) p.checked ? Future<Uint8List?>.value() : source.thumb(p, 384)]);
       if (thumbs.any((t) => t != null)) {
-        final deep = await _work(() => deepLookAll(thumbs));
+        final deep = await _work(deepLookAll, thumbs);
         for (var i = 0; i < ps.length; i++) {
           final d = deep[i];
           if (d != null) {

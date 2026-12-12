@@ -166,6 +166,10 @@ class _Hero extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        if (app.problem.isNotEmpty) ...[
+          Text(app.problem, maxLines: 6, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: C.coral)),
+          const SizedBox(height: 10),
+        ],
         BigButton('Start cleaning', arrow: true, height: 54, onTap: can == 0 ? null : () => startCleaning(context)),
         const SizedBox(height: 8),
         Text('One group at a time. Nothing is deleted until the end.',
