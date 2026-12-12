@@ -150,7 +150,7 @@ class _Hero extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
-              value: app.scanTotal == 0 ? null : app.scanDone / app.scanTotal,
+              value: app.listing ? (app.listTotal == 0 ? null : app.listDone / app.listTotal) : (app.scanTotal == 0 ? null : app.scanDone / app.scanTotal),
               minHeight: 6,
               backgroundColor: C.track,
               color: C.mint,
@@ -158,8 +158,8 @@ class _Hero extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            app.scanTotal == 0
-                ? 'Looking through your photos…'
+            app.listing
+                ? (app.listTotal == 0 ? 'Counting your photos…' : 'Counting your photos: ${countText(app.listDone)} of ${countText(app.listTotal)}')
                 : 'Looking through your photos: ${countText(app.scanDone)} of ${countText(app.scanTotal)}',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: C.soft),

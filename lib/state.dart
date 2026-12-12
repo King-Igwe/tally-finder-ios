@@ -50,6 +50,10 @@ class AppState extends ChangeNotifier {
   bool scanning = false;
   int scanDone = 0, scanTotal = 0;
 
+  /// While the library is still being counted, before the looking starts.
+  int listDone = 0, listTotal = 0;
+  bool listing = false;
+
   List<PhotoGroup> similar = [];
   List<List<Photo>> exact = [];
   List<Photo> videos = [], screenshots = [], blurry = [];
@@ -160,13 +164,23 @@ class AppState extends ChangeNotifier {
     final run = ++_run;
     scanning = true;
     scanDone = 0;
+    scanTotal = 0;
+    listing = true;
+    listDone = 0;
+    listTotal = 0;
     notifyListeners();
     try {
-      photos = await source.list();
+      photos = await source.list(onStep: (d, t) {
+        if (run != _run) return;
+        listDone = d;
+        listTotal = t;
+        notifyListeners();
+      });
     } catch (_) {
       photos = [];
     }
     if (run != _run) return;
+    listing = false;
     photos.sort((a, b) => b.taken.compareTo(a.taken));
     _byId
       ..clear()

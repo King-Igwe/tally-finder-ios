@@ -19,7 +19,8 @@ abstract class PhotoSource {
   /// What is allowed already, without asking.
   Future<Access> checkAccess();
   Future<void> openSettings();
-  Future<List<Photo>> list();
+  /// [onStep] is told how many have been counted so far, out of how many.
+  Future<List<Photo>> list({void Function(int done, int total)? onStep});
   Future<Uint8List?> thumb(Photo p, int px);
   Future<int> sizeOf(Photo p);
 
@@ -59,14 +60,15 @@ class LibrarySource implements PhotoSource {
   Future<void> openSettings() => PhotoManager.openSetting();
 
   @override
-  Future<List<Photo>> list() async {
+  Future<List<Photo>> list({void Function(int done, int total)? onStep}) async {
     final paths = await PhotoManager.getAssetPathList(onlyAll: true, type: RequestType.common);
     if (paths.isEmpty) return [];
     final all = paths.first;
     final total = await all.assetCountAsync;
+    onStep?.call(0, total);
     final out = <Photo>[];
-    for (var start = 0; start < total; start += 500) {
-      final page = await all.getAssetListRange(start: start, end: math.min(total, start + 500));
+    for (var start = 0; start < total; start += 200) {
+      final page = await all.getAssetListRange(start: start, end: math.min(total, start + 200));
       for (final a in page) {
         if (a.type != AssetType.image && a.type != AssetType.video) continue;
         out.add(Photo(
@@ -82,6 +84,7 @@ class LibrarySource implements PhotoSource {
           handle: a,
         ));
       }
+      onStep?.call(math.min(total, start + 200), total);
     }
     return out;
   }
@@ -90,7 +93,8 @@ class LibrarySource implements PhotoSource {
   Future<Uint8List?> thumb(Photo p, int px) async {
     try {
       return await (p.handle as AssetEntity)
-          .thumbnailDataWithSize(ThumbnailSize(px, px), quality: 85, format: ThumbnailFormat.jpeg);
+          .thumbnailDataWithSize(ThumbnailSize(px, px), quality: 85, format: ThumbnailFormat.jpeg)
+          .timeout(const Duration(seconds: 12), onTimeout: () => null);
     } catch (_) {
       return null;
     }
@@ -99,7 +103,7 @@ class LibrarySource implements PhotoSource {
   @override
   Future<int> sizeOf(Photo p) async {
     try {
-      return await (p.handle as AssetEntity).fileSize;
+      return await (p.handle as AssetEntity).fileSize.timeout(const Duration(seconds: 6), onTimeout: () => 0);
     } catch (_) {
       return 0;
     }
@@ -137,7 +141,7 @@ class DemoSource implements PhotoSource {
   List<Photo>? _made;
 
   @override
-  Future<List<Photo>> list() async {
+  Future<List<Photo>> list({void Function(int done, int total)? onStep}) async {
     _made ??= _build();
     return [
       for (final p in _made!)
