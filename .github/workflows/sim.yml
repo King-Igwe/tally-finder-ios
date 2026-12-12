@@ -29,7 +29,6 @@ jobs:
           flutter build ios --simulator --debug
           xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
           xcrun simctl privacy "$UDID" grant photos app.tally.tallyFinder
-          xcrun simctl privacy "$UDID" grant photos-add app.tally.tallyFinder
       - name: Run the app test
         run: |
           mkdir -p shots
