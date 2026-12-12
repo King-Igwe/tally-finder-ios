@@ -6,6 +6,7 @@ import '../models.dart';
 import '../state.dart';
 import 'common.dart';
 import 'flow.dart';
+import 'shrink.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -269,6 +270,32 @@ class _Tiles extends StatelessWidget {
               ),
             ),
           ),
+        SizedBox(
+          width: box.maxWidth,
+          child: Material(
+            color: C.card,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => openShrink(context),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(children: [
+                  Icon(Icons.compress_rounded, size: 24, color: C.blue),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('Make smaller', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 3),
+                      Text('Shrink big videos and photos, or cut a video shorter', style: TextStyle(fontSize: 12, color: C.muted)),
+                    ]),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: C.muted),
+                ]),
+              ),
+            ),
+          ),
+        ),
       ]);
     });
   }

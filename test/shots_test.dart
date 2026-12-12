@@ -136,6 +136,32 @@ void main() {
     expect(app.theme, 'system');
   });
 
+  testWidgets('make smaller', (tester) async {
+    final app = await ready(tester);
+    await start(tester, app, const Size(390, 844), safe: const EdgeInsets.only(top: 47, bottom: 34));
+    await tester.scrollUntilVisible(find.text('Make smaller'), 200, scrollable: find.byType(Scrollable).first);
+    await shot(tester, 'shrink-0-home');
+    await tester.tap(find.text('Make smaller'));
+    await shot(tester, 'shrink-1-videos');
+    final before = app.photos.length;
+    await tester.tap(find.bySemanticsLabel(RegExp('^Video 1,')));
+    await tester.tap(find.bySemanticsLabel(RegExp('^Video 2,')));
+    await shot(tester, 'shrink-2-ticked');
+    await tester.tap(find.text('Shrink'));
+    await shot(tester, 'shrink-3-done');
+    expect(find.textContaining('2 smaller copies saved'), findsOneWidget);
+    expect(app.photos.length, before); // originals untouched so far
+    await tester.tap(find.text('Delete originals'));
+    await shot(tester, 'shrink-4-originals-gone');
+    expect(find.textContaining('2 originals moved'), findsOneWidget);
+    await tester.longPress(find.bySemanticsLabel(RegExp('^Video 1,')));
+    await shot(tester, 'shrink-5-trim');
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    await tester.tap(find.text('Photos').first);
+    await shot(tester, 'shrink-6-photos');
+  });
+
   testWidgets('themes', (tester) async {
     final app = await ready(tester);
     await start(tester, app, const Size(390, 844), safe: const EdgeInsets.only(top: 47, bottom: 34));

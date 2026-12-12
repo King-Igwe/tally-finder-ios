@@ -9,6 +9,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
 import 'models.dart';
+import 'native.dart';
 
 enum Access { unknown, all, some, none }
 
@@ -26,6 +27,13 @@ abstract class PhotoSource {
 
   /// Asks iOS to delete; returns the ids that really went.
   Future<List<String>> delete(List<Photo> photos);
+
+  /// Makes a smaller copy and saves it beside the original. The original is left alone.
+  /// Videos: [size] '1080', '720' or 'same'; [start]/[end] keep only that part. Photos: [size] 'same' or 'half'.
+  Future<Shrunk> shrink(Photo p, {required String size, double? start, double? end});
+
+  /// How far the video being shrunk has got, 0 to 1 (below 0: not known).
+  Future<double> shrinkProgress();
   Widget image(Photo p, {required int px, BoxFit fit = BoxFit.cover});
 }
 
@@ -113,6 +121,15 @@ class LibrarySource implements PhotoSource {
   Future<List<String>> delete(List<Photo> photos) => PhotoManager.editor.deleteWithIds([for (final p in photos) p.id]);
 
   @override
+  Future<Shrunk> shrink(Photo p, {required String size, double? start, double? end}) => p.isVideo
+      ? Native.shrinkVideo(p.id, size: size, bytes: p.bytes, start: start, end: end)
+      : Native.shrinkPhoto(p.id,
+          maxSide: size == 'half' ? math.max(p.width, p.height) ~/ 2 : 0, quality: size == 'half' ? 0.7 : 0.6, bytes: p.bytes);
+
+  @override
+  Future<double> shrinkProgress() => Native.shrinkProgress();
+
+  @override
   Widget image(Photo p, {required int px, BoxFit fit = BoxFit.cover}) => AssetEntityImage(
         p.handle as AssetEntity,
         isOriginal: false,
@@ -160,6 +177,18 @@ class DemoSource implements PhotoSource {
     _gone.addAll(photos.map((p) => p.id));
     return [for (final p in photos) p.id];
   }
+
+  // The sample library only pretends: it reports a smaller size and saves nothing.
+  @override
+  Future<Shrunk> shrink(Photo p, {required String size, double? start, double? end}) async {
+    var part = 1.0;
+    if (start != null && end != null && p.seconds > 0) part = ((end - start) / p.seconds).clamp(0.02, 1.0);
+    final keep = switch (size) { '720' => 0.3, 'half' => 0.35, 'same' => p.isVideo ? 1.0 : 0.6, _ => 0.5 };
+    return Shrunk(id: 'smaller-${p.id}', bytes: (p.bytes * keep * part).round());
+  }
+
+  @override
+  Future<double> shrinkProgress() async => -1;
 
   @override
   Widget image(Photo p, {required int px, BoxFit fit = BoxFit.cover}) =>

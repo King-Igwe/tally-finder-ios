@@ -1,2 +1,2 @@
 /// Shown in Settings. Every build goes up one step: 1.0, 1.1, 1.2 ...
-const appVersion = '1.4';
+const appVersion = '1.5';

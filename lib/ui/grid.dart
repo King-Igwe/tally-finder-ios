@@ -152,7 +152,7 @@ class BottomBar extends StatelessWidget {
   const BottomBar({super.key, required this.text, required this.label, required this.onTap});
   final String text;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) => Container(
         decoration: BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.line))),

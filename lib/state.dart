@@ -14,6 +14,15 @@ import 'models.dart';
 import 'native.dart';
 import 'vision.dart';
 
+/// What a round of shrinking did.
+class ShrinkReport {
+  final List<Photo> made = []; // originals that now have a smaller copy
+  int before = 0, after = 0; // bytes of those originals, and of their copies
+  int skipped = 0, failed = 0;
+  String why = '';
+  int get saved => before - after;
+}
+
 class DeleteResult {
   DeleteResult(this.photos, this.files, this.bytes, this.refused);
   final int photos;
@@ -529,6 +538,83 @@ class AppState extends ChangeNotifier {
       confirmed.add(keyOf(g));
     }
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- smaller copies
+
+  bool shrinking = false;
+  int shrinkAt = 0, shrinkOf = 0;
+  double shrinkPart = -1; // how far the current video has got
+  bool _stopShrink = false;
+
+  void stopShrinking() => _stopShrink = true;
+
+  /// Makes smaller copies of [ps], one after another. Originals are not touched: the screen asks about those after.
+  Future<ShrinkReport> shrink(List<Photo> ps, {required String size, double? start, double? end}) async {
+    final report = ShrinkReport();
+    if (shrinking || ps.isEmpty) return report;
+    shrinking = true;
+    _stopShrink = false;
+    shrinkAt = 0;
+    shrinkOf = ps.length;
+    shrinkPart = -1;
+    notifyListeners();
+    final tick = Timer.periodic(const Duration(milliseconds: 700), (_) async {
+      final v = await source.shrinkProgress();
+      if (shrinking && v != shrinkPart) {
+        shrinkPart = v;
+        notifyListeners();
+      }
+    });
+    try {
+      for (final p in ps) {
+        if (_stopShrink) break;
+        shrinkAt++;
+        shrinkPart = -1;
+        notifyListeners();
+        Shrunk r;
+        try {
+          r = await source.shrink(p, size: size, start: start, end: end);
+        } catch (e) {
+          r = Shrunk(error: '$e');
+        }
+        if (r.ok) {
+          report.made.add(p);
+          report.before += p.bytes > 0 ? p.bytes : 0;
+          report.after += r.bytes;
+        } else if (r.skipped) {
+          report.skipped++;
+        } else {
+          report.failed++;
+          if (report.why.isEmpty) report.why = r.error;
+        }
+      }
+    } finally {
+      tick.cancel();
+      shrinking = false;
+      notifyListeners();
+    }
+    return report;
+  }
+
+  /// Deletes the originals that now have a smaller copy. iOS asks the user once before anything goes.
+  Future<int> deleteOriginals(List<Photo> ps) async {
+    var gone = <String>[];
+    try {
+      gone = await source.delete(ps);
+    } catch (_) {}
+    basket.removeAll(gone);
+    if (gone.isNotEmpty || !source.isDemo) unawaited(scan());
+    return gone.length;
+  }
+
+  /// Photos worth making lighter: the biggest ones, largest first.
+  List<Photo> get bigPhotos {
+    final out = [
+      for (final p in photos)
+        if (!p.isVideo && p.bytes >= 2500000) p
+    ]..sort((a, b) => b.bytes.compareTo(a.bytes));
+    return out.length > 300 ? out.sublist(0, 300) : out;
   }
 
   void toggle(Photo p) {
